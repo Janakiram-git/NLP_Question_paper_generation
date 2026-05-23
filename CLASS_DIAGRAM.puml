@@ -1,0 +1,69 @@
+@startuml
+title -Question Paper Generator Using NLP - Class Diagram
+
+package "Frontend Components" {
+    class Profile {
+        - userdetails: Object
+        - selectedFile: File
+        - questions: QuestionPaper
+        - apiStatus: "idle" | "uploading" | "generating"
+        
+        + handleUpload(): void
+        + handleGenerate(options): void
+        + handleDownload(): void
+    }
+
+    class HistoryPage {
+        - savedPapers: Array<QuestionPaper>
+        + fetchHistory(): void
+    }
+}
+
+package "Backend Services (Python/Flask)" {
+    class APIController {
+        + POST /upload(file)
+        + POST /generate(text, options)
+        + POST /save(paper)
+    }
+
+    class NLPEngine {
+        + extract_text(pdf_file): String
+        + extract_keywords(text): List<String>
+        + generate_questions(keywords, blueprint): JSON
+    }
+}
+
+package "Data Models" {
+    class QuestionPaper {
+        + partA: Array<Question>
+        + partB: Array<Question>
+        + partC: Array<Question>
+    }
+
+    class Question {
+        + number: Integer
+        + text: String
+        + marks: Integer
+        + hasOr: Boolean
+        + questionA: Question
+        + questionB: Question
+        + subQuestions: Array<SubQuestion>
+    }
+    
+    class Options {
+        + examType: "assessment" | "semester"
+        + difficulty: "hard" | "medium" | "easy"
+        + customSplits: Object
+    }
+}
+
+' Relationships
+Profile ..> QuestionGenerator : uses
+Profile --> Options : manages
+Profile --> QuestionPaper : displays
+
+QuestionGenerator ..> QuestionPaper : creates
+QuestionPaper *-- Question : contains
+Question *-- Question : recursive (for OR choices)
+
+@enduml

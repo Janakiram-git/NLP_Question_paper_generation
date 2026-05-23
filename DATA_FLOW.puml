@@ -1,0 +1,71 @@
+@startuml
+title  Question Paper Generation Using NLP Flow
+
+actor "Faculty / User" as User
+participant "React Frontend\n(Profile UI)" as UI
+participant "Python Backend\n(Flask API)" as Backend
+participant "NLP Engine\n(Spacy/NLTK)" as NLP
+participant "PDF Generator\n(jsPDF)" as PDFLib
+
+== 1. File Upload & Analysis ==
+User -> UI: Uploads Syllabus (PDF/TXT)
+activate UI
+UI -> UI: Validate File
+UI -> Backend: POST /upload (File)
+activate Backend
+Backend -> NLP: Extract Text from PDF
+activate NLP
+NLP --> Backend: Raw Text
+deactivate NLP
+Backend -> NLP: Extract Keywords (TF-IDF)
+activate NLP
+NLP --> Backend: Structured Keywords
+deactivate NLP
+Backend --> UI: Return Keywords & Text
+deactivate Backend
+UI -> UI: Display "Generation Options"
+deactivate UI
+
+== 2. Configuration (Pro Mode) ==
+User -> UI: Selects Exam Type & Difficulty
+opt Custom Splits
+    User -> UI: Enters Custom Splits (A/B)
+end
+
+== 3. Question Generation ==
+User -> UI: Clicks "Generate Question Paper"
+activate UI
+UI -> Backend: POST /generate (Text, Options)
+activate Backend
+Backend -> NLP: Generate Questions (Context-Aware)
+activate NLP
+NLP --> Backend: Questions JSON
+deactivate NLP
+Backend --> UI: Return Question Structure
+deactivate Backend
+UI -> UI: Render Preview
+deactivate UI
+
+== 4. PDF Export ==
+User -> UI: Clicks "Download PDF"
+activate UI
+UI -> PDFLib: Generate PDF (Client-Side)
+activate PDFLib
+PDFLib -> PDFLib: Render Layout & Page Breaks
+PDFLib --> User: Download "paper.pdf"
+deactivate PDFLib
+deactivate UI
+
+== 5. Saving & History ==
+opt Save Paper
+    User -> UI: Clicks "Save to History"
+    activate UI
+    UI -> Backend: POST /save (Paper Data)
+    activate Backend
+    Backend -> Backend: Store in Database (Firebase/SQL)
+    Backend --> UI: Confirm Save
+    deactivate Backend
+    deactivate UI
+end
+
+@enduml
